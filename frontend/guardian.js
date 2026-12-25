@@ -16,7 +16,9 @@
       </div>
     </section>`;
 
-  const state = { selected: new URLSearchParams(location.search).get('change'), view: null, busy: false, draft: null };
+  const state = { selected: new URLSearchParams(location.search).get('change'), view: null, busy: false, draft: null, changes: [] };
+  // V2 is already live once a change to that version exists; activating again would fail.
+  const draftActive = () => !!state.draft && state.changes.some((c) => c.policy_code === 'ACCESS' && String(c.new_version) === String(state.draft.version));
 
   // ---------- Activate Access Policy V2 ----------
   async function renderActivate() {
@@ -30,10 +32,11 @@
       ${state.draft ? `
         <p class="muted" style="margin-top:0">Access Policy V2 adds two rules about AI agents (7 and 8).</p>
         <details><summary class="faint">Show text</summary><pre class="mono" style="white-space:pre-wrap">${esc(state.draft.content_text)}</pre></details>
+        ${draftActive() && !state.busy ? `<p style="margin-top:10px">${badge('CURRENT', 'Active')} Access Policy V2 is in force. Its impacts are listed under "What this change affects".</p>` : `
         <div class="btn-row" style="margin-top:10px">
           <button class="btn primary" id="activate-btn" ${!isTahmid || state.busy ? 'disabled' : ''}>${state.busy ? 'Analysing…' : 'Activate Access Policy V2'}</button>
         </div>
-        ${isTahmid ? '' : '<p class="faint">Switch "Acting as" to Tahmid Hasan (IT Owner) to activate.</p>'}` : '<div class="empty">Seed policy not found.</div>'}`;
+        ${isTahmid ? '' : '<p class="faint">Switch "Acting as" to Tahmid Hasan (IT Owner) to activate.</p>'}`}` : '<div class="empty">Seed policy not found.</div>'}`;
     el.querySelector('#activate-btn')?.addEventListener('click', activate);
   }
 
@@ -49,6 +52,7 @@
       state.selected = result.policy_change.id;
       toast(`Guardian found ${result.impacts.length} impact(s).`);
       await loadChanges();
+      document.getElementById('change').scrollIntoView({ behavior: 'smooth', block: 'start' });
     } catch (error) { toast(error.message, 'error'); }
     finally { state.busy = false; renderActivate(); }
   }
@@ -56,6 +60,9 @@
   // ---------- Change list ----------
   async function loadChanges() {
     const changes = await api('/policy-guardian/changes');
+    const wasActive = draftActive();
+    state.changes = changes;
+    if (draftActive() !== wasActive && !state.busy) renderActivate();
     if (!state.selected && changes.length) state.selected = changes[0].id;
     document.getElementById('changes').innerHTML = changes.length ? changes.map((c) => `
       <a class="item" href="?change=${c.id}" data-change="${c.id}" style="color:inherit;display:block">
