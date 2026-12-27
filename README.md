@@ -108,7 +108,6 @@ Switch who you are with "Acting as" at the top of each page.
 | `n8n/` | Executor, notifier and expiry-sweeper workflows (no credentials) |
 | `data/seed/` | Policies (ACCESS V1/V2, AGENT, EQUIPMENT, OFFBOARDING) and resource catalog |
 | `data/demo_cache/` | Recorded AI answers and embeddings for CACHED_AI / OFFLINE |
-| `docs/` | Final plan, decision log, original plan book, handoff |
 
 ## Tests
 
@@ -125,7 +124,3 @@ Unit tests need no database or API keys. `python -m app.scripts.rehearse_hero` r
 - The anomaly model (Isolation Forest on SPEDIA) is a small Security-page feature; its precision is not claimed.
 - The ISO 27001 report is supporting evidence for an auditor, not a certification.
 - Pricing on the business slide is a hypothesis.
-
-## Sources for the problem statement
-
-Market numbers used in the pitch, with sources and caveats (most surveys are vendor-funded), are listed in [`docs/CONTEXT.md`](docs/CONTEXT.md) §5.
